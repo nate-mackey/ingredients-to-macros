@@ -1,0 +1,33 @@
+/.venv/
+/.idea/
+
+# Raw datasets & training runs
+/datasets/
+/runs/
+/notebooks/alan/
+/notebooks/archived/
+/notebooks/datasets/
+/notebooks/learning_curves/
+/notebooks/resnet_training/
+/notebooks/subset_images.csv
+/data_processing/unit_summary.csv
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Model checkpoints
+*.pth
+
+# Serialized artifacts
+*.pkl
+*.pickle
+
+# Notebook exports
+*.html
+
+# OS files
+.DS_Store
+Thumbs.db

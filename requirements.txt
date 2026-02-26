@@ -1,0 +1,22 @@
+# Core
+numpy
+pandas
+matplotlib
+scikit-learn
+joblib
+tqdm
+
+# Deep learning
+torch
+transformers
+
+# Hyperparameter tuning
+optuna
+
+# Hugging Face filesystem support (hf:// paths)
+huggingface_hub
+fsspec
+hf-xet
+
+# Notebook kernel support
+ipykernel
