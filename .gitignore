@@ -1,16 +1,8 @@
+# Virtual environment
 /.venv/
-/.idea/
 
-# Raw datasets & training runs
-/datasets/
-/runs/
-/notebooks/alan/
-/notebooks/archived/
-/notebooks/datasets/
-/notebooks/learning_curves/
-/notebooks/resnet_training/
-/notebooks/subset_images.csv
-/data_processing/unit_summary.csv
+# IDE
+/.idea/
 
 # Python cache
 __pycache__/
@@ -18,12 +10,11 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Model checkpoints
-*.pth
+# Generated artifacts (embeddings, vectorizers, model weights)
+/artifacts/
 
-# Serialized artifacts
-*.pkl
-*.pickle
+# Model checkpoints (if saved outside artifacts)
+*.pth
 
 # Notebook exports
 *.html
