@@ -1,52 +1,121 @@
-# Project Title
+# Recipe Macronutrient Prediction from Ingredients  
+TF-IDF vs BERT Embeddings for Multi-Output Regression
 
-## Table of Contents
-- Project Overview
-- Team Members
-- Dataset
-- Project Structure
-- Installation & Setup
-- Usage
-- Features
-- Progress
-- References
-- Acknowledgments
+## Overview
+
+This project predicts a recipe’s **calories, carbohydrates, fat, and protein**
+directly from its ingredient list using a neural network regressor.
+
+Two embedding strategies are compared:
+
+- **TF-IDF** (frequency-based)
+- **BERT (`bert-base-uncased`)** (contextual)
+
+**Result:** TF-IDF achieved lower validation MSE than BERT on this structured nutritional prediction task.
 
 ---
 
-## Project Overview
-- Brief description of the project
-- Main objectives
+# 🚀 Quick Start
 
-## Team Members
-- List of team members and roles
+## 1. Clone the repository
 
-## Dataset
-- Source of data
-- Description of dataset
+    git clone https://github.com/<your-username>/recipe-macros-mlp.git
+    cd recipe-macros-mlp
 
-## Project Structure
-- Outline of project directories and files
+## 2. (Optional) Create a virtual environment
 
-## Installation & Setup
-- Prerequisites
-- Steps to set up the environment
+    python -m venv venv
+    source venv/bin/activate      # macOS / Linux
+    venv\Scripts\activate         # Windows
 
-## Usage
-- Instructions for running the project
+## 3. Install dependencies
 
-## Features
-- List of key features
+    pip install -r requirements.txt
 
-## Progress
-- Milestones and progress tracking
+## 4. Launch the notebook
 
-## References
-- List of references and resources
+    jupyter notebook
 
-## Acknowledgments
-- Special thanks and acknowledgments
+Open:
 
-NOTES
--- Talk about vocabulary size for vectorizer
--- Regenerating embeddings will overwrite vectorizers
+    notebooks/macros-baseline-mlp.ipynb
+
+With default settings:
+
+    embedding_method = "tfidf"
+    use_title_embeddings = False
+
+Click **Run → Run All**.
+
+---
+
+## ⚠️ Using BERT
+
+If you switch to:
+
+    embedding_method = "bert"
+
+Generating embeddings from scratch is computationally expensive.
+
+To save time (**recommended**):
+
+- Download the precomputed embeddings file (link inside notebook)
+
+---
+
+# Dataset
+
+- Shengtao Recipes (~32k samples)
+- Outlier filtering:
+  - calories ≤ 750
+  - servings ≤ 50
+- Targets min-max normalized to prevent scale imbalance
+
+---
+
+# Model
+
+Both embedding types feed into the same MLP:
+
+- 3 hidden layers
+- 512 units per layer
+- ReLU activations
+- Adam optimizer
+- MSE loss
+- Early stopping
+- Hyperparameter tuning via Optuna
+
+---
+
+# Results
+
+Validation MSE (targets normalized to [0,1]):
+
+| Model                | Best Val MSE |
+|----------------------|--------------|
+| Naive Mean Baseline  | 0.0195       |
+| BERT + MLP           | 0.0125       |
+| **TF-IDF + MLP**     | **0.0118**   |
+
+**Observation:**  
+For this structured, domain-specific task, frequency-based TF-IDF embeddings slightly outperformed contextual BERT embeddings while requiring significantly less compute.
+
+---
+
+# Engineering Highlights
+
+- Modular embedding pipeline (TF-IDF or BERT)
+- GPU-compatible batched BERT inference
+- Custom PyTorch Dataset class
+- Reusable min-max scaler with inverse tensor support
+- Clear separation of preprocessing, embedding, and modeling
+
+---
+
+# Context
+
+This module was originally developed as part of a larger multi-modal pipeline:
+
+Image → Recipe → Ingredients → Macronutrients
+
+This repository focuses exclusively on the final regression component.
