@@ -12,6 +12,7 @@ __pycache__/
 
 # Generated artifacts (embeddings, vectorizers, model weights)
 /artifacts/
+/runs/
 
 # Model checkpoints (if saved outside artifacts)
 *.pth

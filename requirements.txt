@@ -20,3 +20,4 @@ hf-xet
 
 # Notebook kernel support
 ipykernel
+notebook
