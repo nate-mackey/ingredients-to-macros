@@ -17,6 +17,10 @@ __pycache__/
 # Model checkpoints (if saved outside artifacts)
 *.pth
 
+# But keep small inference assets needed for the README demo
+!artifacts/checkpoints/macros_best_model_checkpoint_tfidf_ingreds_only.pth
+!artifacts/vectorizers/tfidf_vectorizer_ingredients.pkl
+
 # Notebook exports
 *.html
 
