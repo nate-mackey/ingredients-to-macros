@@ -15,6 +15,27 @@ Two embedding strategies are compared:
 
 ---
 
+## Example Prediction (Test Set)
+
+**Input ingredients**
+
+2 teaspoons olive oil, 1 onion (diced), 1 green bell pepper (diced),  
+3 jalapeño peppers (sliced), 1 lb extra lean ground beef, garlic,  
+seasoned salt, chili powder, oregano, cumin, ...
+
+*Ingredient list truncated for readability.*
+
+### Predicted vs Actual Macronutrients
+
+| Macronutrient | Predicted | Actual |
+|---------------|-----------|--------|
+| Calories | **329** | 337 |
+| Carbs (g) | **17.5** | 30.4 |
+| Fat (g) | **18.6** | 13.9 |
+| Protein (g) | **21.7** | 23.5 |
+
+---
+
 # 🚀 Quick Start
 
 ## 1. Clone the repository
