@@ -234,7 +234,7 @@ def _add_bert_embeddings(df, *, bert_model: str, batch_size: int, device: str):
     df["embeddings_ingredients"] = embeddings_ingredients
 
 
-class RecipeMacrosDataset(Dataset):
+class IngredientsToMacrosDataset(Dataset):
     def __init__(self, df, macronutrient_columns, use_title_embeddings: bool = False):
         """
         Dataset wrapper for recipe embeddings -> macronutrient regression.
