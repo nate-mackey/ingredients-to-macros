@@ -1,5 +1,5 @@
-# Recipe Macronutrient Prediction from Ingredients  
-TF-IDF vs BERT Embeddings for Multi-Output Regression
+# Recipe Macronutrient Prediction from Ingredients
+### Comparing TF-IDF and BERT Embeddings for Multi-Output Regression
 
 ## Overview
 
@@ -37,6 +37,8 @@ seasoned salt, chili powder, oregano, cumin, ...
 ---
 
 # 🚀 Quick Start
+
+*This repo includes the saved TF-IDF vectorizer and best TF-IDF model checkpoint used by the notebook for reproducible inference without retraining.*
 
 ## 1. Clone the repository
 
@@ -108,7 +110,14 @@ Both embedding types feed into the same MLP:
 
 ---
 
-# Results
+## Results
+
+The TF-IDF + MLP model achieved the lowest validation error, outperforming both
+a naive baseline and a BERT-based embedding approach.
+
+![Model Comparison](images/model_comparison.png)
+
+
 
 Validation MSE (targets normalized to [0,1]):
 
@@ -119,7 +128,10 @@ Validation MSE (targets normalized to [0,1]):
 | **TF-IDF + MLP**     | **0.0118**   |
 
 **Observation:**  
-For this structured, domain-specific task, frequency-based TF-IDF embeddings slightly outperformed contextual BERT embeddings while requiring significantly less compute.
+For this structured prediction task, TF-IDF slightly outperformed BERT while requiring far less computation.
+
+**Key Insight:**  
+Simple frequency-based representations can outperform large language model embeddings on structured numerical prediction tasks.
 
 ---
 
@@ -128,7 +140,7 @@ For this structured, domain-specific task, frequency-based TF-IDF embeddings sli
 - Modular embedding pipeline (TF-IDF or BERT)
 - GPU-compatible batched BERT inference
 - Custom PyTorch Dataset class
-- Reusable min-max scaler with inverse tensor support
+- Reusable min-max scaler supporting tensor-based inverse transforms
 - Clear separation of preprocessing, embedding, and modeling
 
 ---
