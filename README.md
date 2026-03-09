@@ -152,3 +152,7 @@ This module was originally developed as part of a larger multi-modal pipeline:
 Image → Recipe → Ingredients → Macronutrients
 
 This repository focuses exclusively on the final regression component.
+
+## License
+
+MIT License
