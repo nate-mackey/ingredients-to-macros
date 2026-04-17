@@ -1,112 +1,132 @@
 # Recipe Macronutrient Prediction from Ingredients
-### Comparing TF-IDF and BERT Embeddings for Multi-Output Regression
+
+### An Exploration of Text Representations for Structured Regression Tasks
 
 ## Overview
 
-This project predicts a recipe’s **calories, carbohydrates, fat, and protein**
-directly from its ingredient list using a neural network regressor.
+This project explores the problem of predicting a recipe’s **macronutrient composition**—calories, carbohydrates, fat, and protein—directly from its ingredient list using machine learning.
+
+The core focus is not just prediction performance, but understanding how different text representations behave in a **structured numerical prediction setting**.
 
 Two embedding strategies are compared:
 
-- **TF-IDF** (frequency-based)
-- **BERT (`bert-base-uncased`)** (contextual)
+* **TF-IDF** (frequency-based representation)
+* **BERT (`bert-base-uncased`)** (contextual embedding)
 
-**Result:** TF-IDF achieved lower validation MSE than BERT on this structured nutritional prediction task.
+**Key Result:**
+TF-IDF achieved lower validation error than BERT for this task, despite being significantly simpler.
 
 ---
 
-## Example Prediction (Test Set)
+## Example Prediction
 
 **Input ingredients**
 
-2 teaspoons olive oil, 1 onion (diced), 1 green bell pepper (diced),  
-3 jalapeño peppers (sliced), 1 lb extra lean ground beef, garlic,  
+2 teaspoons olive oil, 1 onion (diced), 1 green bell pepper (diced),
+3 jalapeño peppers (sliced), 1 lb extra lean ground beef, garlic,
 seasoned salt, chili powder, oregano, cumin, ...
-
-*Ingredient list truncated for readability.*
 
 ### Predicted vs Actual Macronutrients
 
 | Macronutrient | Predicted | Actual |
-|---------------|-----------|--------|
-| Calories | **329** | 337 |
-| Carbs (g) | **17.5** | 30.4 |
-| Fat (g) | **18.6** | 13.9 |
-| Protein (g) | **21.7** | 23.5 |
+| ------------- | --------- | ------ |
+| Calories      | **329**   | 337    |
+| Carbs (g)     | **17.5**  | 30.4   |
+| Fat (g)       | **18.6**  | 13.9   |
+| Protein (g)   | **21.7**  | 23.5   |
 
 ---
 
-# 🚀 Quick Start
+## ⚠️ Limitations and Observations
 
-*This repo includes the saved TF-IDF vectorizer and best TF-IDF model checkpoint used by the notebook for reproducible inference without retraining.*
+While the model achieves reasonable validation error, qualitative testing reveals important limitations.
 
-## 1. Clone the repository
+For example:
 
-    git clone https://github.com/<your-username>/recipe-macros-mlp.git
-    cd recipe-macros-mlp
+```
+Input: "1 egg"
+Predicted calories: 234.6
 
-## 2. (Optional) Create a virtual environment
+Input: "2 eggs"
+Predicted calories: 60.3
+```
 
-    python -m venv venv
-    source venv/bin/activate      # macOS / Linux
-    venv\Scripts\activate         # Windows
+The model fails to capture basic **quantity scaling**, and predictions may not align with real-world nutritional values for simple inputs.
 
-## 3. Install dependencies
+### Key Insight
 
-    pip install -r requirements.txt
+This behavior highlights a fundamental limitation:
 
-## 4. Launch the notebook
+> Standard text embeddings (especially TF-IDF) do not encode structured relationships such as quantity, units, or compositional reasoning.
 
-    jupyter notebook
+Even though TF-IDF performs well on aggregate metrics, it struggles with:
 
-Open:
+* numeric reasoning (e.g., "1" vs "2")
+* unit interpretation ("tbsp", "grams")
+* additive composition of ingredients
 
-    notebooks/macros-baseline-mlp.ipynb
-
-With default settings:
-
-    embedding_method = "tfidf"
-    use_title_embeddings = False
-
-Click **Run → Run All**.
+This demonstrates the gap between **text-based representations** and **structured prediction tasks**.
 
 ---
 
-## ⚠️ Using BERT
+## 🚀 Quick Start (Inference)
 
-If you switch to:
+This repo includes a saved TF-IDF vectorizer and trained MLP checkpoint for reproducible inference.
 
-    embedding_method = "bert"
+### Install
 
-Generating embeddings from scratch is computationally expensive.
+```bash
+git clone https://github.com/<your-username>/recipe-macros-mlp.git
+cd recipe-macros-mlp
+pip install -r requirements.txt
+```
 
-To save time (**recommended**):
+### Run Inference
 
-- Download the precomputed embeddings file (link inside notebook)
+```bash
+python scripts/predict_macros.py --ingredients "2 eggs, butter, salt"
+```
+
+Example output:
+
+```
+calories: 198.4
+carbohydrates_g: 2.1
+fat_g: 15.3
+protein_g: 11.8
+```
+
+> Note: Predictions are approximate and intended for analysis, not real-world nutritional use.
 
 ---
 
-# Dataset
+## Approach
 
-- Shengtao Recipes (~32k samples)
-- Outlier filtering:
-  - calories ≤ 750
-  - servings ≤ 50
-- Targets min-max normalized to prevent scale imbalance
+### Data
 
----
+* Shengtao Recipes dataset (~32k samples)
+* Outlier filtering:
 
-# Model
+  * calories ≤ 750
+  * servings ≤ 50
+* Targets normalized using min-max scaling
 
-Both embedding types feed into the same MLP:
+### Model
 
-- 3 hidden layers
-- 512 units per layer
-- ReLU activations
-- Adam optimizer
-- MSE loss
-- Early stopping
-- Hyperparameter tuning via Optuna
+A multi-output MLP regression model:
+
+* 3 hidden layers
+* 512 units per layer
+* ReLU activations
+* Adam optimizer
+* MSE loss
+* Early stopping
+* Hyperparameter tuning via Optuna
+
+### Embeddings
+
+* **TF-IDF**: sparse bag-of-words representation
+* **BERT**: dense contextual embeddings (`bert-base-uncased`)
 
 ---
 
@@ -117,41 +137,58 @@ a naive baseline and a BERT-based embedding approach.
 
 ![Model Comparison](images/model_comparison.png)
 
-
-
 Validation MSE (targets normalized to [0,1]):
 
-| Model                | Best Val MSE |
-|----------------------|--------------|
-| Naive Mean Baseline  | 0.0195       |
-| BERT + MLP           | 0.0125       |
-| **TF-IDF + MLP**     | **0.0118**   |
+| Model               | Best Val MSE |
+| ------------------- | ------------ |
+| Naive Mean Baseline | 0.0195       |
+| BERT + MLP          | 0.0125       |
+| **TF-IDF + MLP**    | **0.0118**   |
 
-**Observation:**  
-For this structured prediction task, TF-IDF slightly outperformed BERT while requiring far less computation.
-
-**Key Insight:**  
-Simple frequency-based representations can outperform large language model embeddings on structured numerical prediction tasks.
+**Observation:**
+For this structured regression task, TF-IDF slightly outperformed BERT while requiring far less computation.
 
 ---
 
-# Engineering Highlights
+## Notebook (Experiments & Training)
 
-- Modular embedding pipeline (TF-IDF or BERT)
-- GPU-compatible batched BERT inference
-- Custom PyTorch Dataset class
-- Reusable min-max scaler supporting tensor-based inverse transforms
-- Clear separation of preprocessing, embedding, and modeling
+The original experimentation and training workflow is provided in:
+
+```
+notebooks/macros_baseline_mlp.ipynb
+```
+
+This notebook includes:
+
+* data preprocessing
+* embedding generation (TF-IDF and BERT)
+* model training and evaluation
+* experiment comparisons
 
 ---
 
-# Context
+## Engineering Highlights
 
-This module was originally developed as part of a larger multi-modal pipeline:
+* Modular preprocessing and embedding pipeline
+* Multi-output regression in PyTorch
+* Artifact-based inference (vectorizer + checkpoint)
+* CLI-based prediction script for reproducibility
+* Custom scaler with tensor-compatible inverse transforms
 
+---
+
+## Context
+
+This project was originally developed as part of a broader multi-modal system:
+
+```
 Image → Recipe → Ingredients → Macronutrients
+```
 
-This repository focuses exclusively on the final regression component.
+This repository focuses specifically on the final stage:
+**ingredients → macronutrient prediction**
+
+---
 
 ## License
 

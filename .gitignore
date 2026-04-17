@@ -1,5 +1,7 @@
 # Virtual environment
 /.venv/
+/.venv312/
+/.vscode/
 
 # IDE
 /.idea/
