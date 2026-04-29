@@ -81,7 +81,11 @@ cd recipe-macros-mlp
 pip install -r requirements.txt
 ```
 
-### Run Inference
+---
+
+### Option 1 — CLI Inference
+
+Run prediction directly from the command line:
 
 ```bash
 python scripts/predict_macros.py --ingredients "2 eggs, butter, salt"
@@ -96,7 +100,46 @@ fat_g: 15.3
 protein_g: 11.8
 ```
 
-> Note: Predictions are approximate and intended for analysis, not real-world nutritional use.
+---
+
+### Option 2 — API Inference (FastAPI)
+
+Run the local API server:
+
+```bash
+uvicorn api.app:app --reload
+```
+
+Open the interactive docs:
+
+```
+http://127.0.0.1:8000/docs
+```
+
+Use the `POST /predict` endpoint with:
+
+```json
+{
+  "ingredients": "chicken breast, rice, broccoli, olive oil"
+}
+```
+
+Example response:
+
+```json
+{
+  "ingredients": "chicken breast, rice, broccoli, olive oil",
+  "prediction": {
+    "calories": 512.3,
+    "carbohydrates_g": 42.1,
+    "fat_g": 18.7,
+    "protein_g": 39.4
+  }
+}
+```
+
+> Note: The API uses the same TF-IDF vectorizer and trained model as the CLI. Predictions are approximate and intended for analysis, not real-world nutritional use.
+
 
 ---
 
